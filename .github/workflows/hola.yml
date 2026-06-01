@@ -2,8 +2,8 @@ name: saludo
 
 on:
   push:
-        branches: 
-          - main
+    branches: 
+      - main
 
 jobs:
   saludar-job:
@@ -12,3 +12,29 @@ jobs:
     steps:
       - name: mostrar saludo
         run: echo "hola desde github actions"
+
+      - name: mostrar perfil
+        env:
+          USUARIO_ACTUAL: ${{ github.actor }}
+        run: |
+          echo " 1 autor: $USUARIO_ACTUAL "
+          echo " 2 evento: ${{ github.event_name }} "
+          echo " 3 repo: ${{ github.repository }} "
+          echo " 4 ref: ${{ github.ref_name }}"
+          echo " 5 global: $GLOBAL_DATA "
+
+      - name: condiciones 1
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: echo "evento push activado hacia main"
+
+      - name: condiciones 2
+        if: github.event_name == 'pull_request'
+        run: echo "evento pull request activado"
+
+      - name: se ejecuta cuando el paso anterior falla
+        if: failure()
+        run: echo "el paso anterior fallo"
+       
+      - name: se ejecuta siempre
+        if: always()
+        run: echo "se ejecuta siempre"
